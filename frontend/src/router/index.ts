@@ -18,7 +18,6 @@ import PermissionPage from '@/pages/PermissionPage.vue'
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
-    name: 'Home',
     component: LayoutPage,
     redirect: '/home',
     children: [
