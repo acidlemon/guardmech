@@ -1,0 +1,15 @@
+{
+  "name": "guardmech-e2e",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:root && npm run test:mount",
+    "test:root": "playwright test",
+    "test:mount": "E2E_MOUNT_PATH=/mounted playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

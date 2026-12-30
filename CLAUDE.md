@@ -46,9 +46,14 @@ nginx の `auth_request`（forward-auth）と組み合わせて使う認証認�
   統合テスト（`backend/app/handler/integration_test.go`）は setup で全テーブルを DROP して `schema.sql` を適用し直す。
   `NewAuthMux()` が Google の OIDC discovery を叩くため、統合テストの実行にはネットワークが必要。
 - frontend: `npm run type-check` / `npm run lint` / `npm run build`。
+- E2E（`e2e/`、Playwright。Node 20 以上）: 実バックエンド + MySQL + ビルド済み SPA で管理画面を操作する。マウントパスなし / あり（`/mounted`）の両方を実行する。
+  `docker compose up -d mysql-test` と `cd frontend && npm run build` のあと、`cd e2e && npm ci && npx playwright install chromium && npm test`。
+  `e2e/run-server.sh` が `run_guardmech.sh` 経由でサーバーを起動し、`backend/cmd/e2e-setup` が DB（`guardmech_e2e_test`）を作り直してオーナーのセッション Cookie を発行する。
+  ポート 2989 を使う。ほかの場所の dist を試すときは `E2E_DIST` を指定する。
 - CI:
   - `.github/workflows/go.yml`: `backend/go.mod` の go バージョンで `go build -v .` → `go test -v ./...` を実行する。mysql:8.0 の service container 付きで、統合テストも CI で走る。
   - `.github/workflows/frontend.yml`: node 16.x で `npm run type-check && npm run lint && npm run build` を実行する。
+  - `.github/workflows/e2e.yml`: SPA をビルドし、E2E をマウントパスなし / ありの2ジョブで実行する。
   - `.github/workflows/release.yml`: master / `feature/build-*` push とタグ push で Docker イメージをビルドし `ghcr.io` へ push する。
 
 ## 6. 主要な環境変数（すべて `GUARDMECH_` プレフィックス。値の実体は各自の環境で設定）
