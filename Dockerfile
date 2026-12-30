@@ -6,7 +6,7 @@ ENV GOPATH=/stash
 ADD backend/ /stash/src/github.com/acidlemon/guardmech/backend
 RUN go get && go test -v ./... && go build -v -o guardmech cmd/guardmech/main.go && mv guardmech /stash/ && cp run_guardmech.sh /stash/
 
-FROM node:14-slim AS frontend-builder
+FROM node:26-slim AS frontend-builder
 
 WORKDIR /stash/src/github.com/acidlemon/guardmech/frontend
 

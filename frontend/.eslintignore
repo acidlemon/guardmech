@@ -1,4 +1,2 @@
-vue.config.js
-babel.config.js
-vite.config.js
+vite.config.mts
 .eslintrc.js

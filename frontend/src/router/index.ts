@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
+import { adminBase } from '@/basePath'
 import LayoutPage from '@/pages/LayoutPage.vue'
 
 import HomePage from '@/pages/HomePage.vue'
@@ -80,12 +81,8 @@ const routes: Array<RouteRecordRaw> = [
   },
 ]
 
-const curSrc = document.currentScript as HTMLScriptElement
-const baseUrl = new URL(curSrc.src)
-const base = baseUrl.pathname.substring(0, baseUrl.pathname.indexOf('/js/'))
-
 const router = createRouter({
-  history: createWebHistory(base),
+  history: createWebHistory(adminBase),
   routes
 })
 

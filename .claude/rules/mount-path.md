@@ -4,7 +4,8 @@ paths:
   - "backend/app/handler/auth.go"
   - "backend/app/handler/common.go"
   - "backend/run_guardmech.sh"
-  - "frontend/vue.config.js"
+  - "frontend/vite.config.mts"
+  - "frontend/src/basePath.ts"
   - "frontend/src/main.ts"
   - "frontend/src/router/index.ts"
 ---
@@ -29,18 +30,16 @@ paths:
   `perl -pi -e` で `dist/index.html` の `href="/guardmech/admin...` / `src="/guardmech/admin...` を
   書き換える。**ビルド時ではなく起動時パッチ**なので、`dist/index.html` を直接見ても
   ローカルビルド直後は mount path が反映されていない。
-- `frontend/src/main.ts`: `document.currentScript.src` の URL から
-  `/admin/js/` の手前までを切り出して `Axios.defaults.baseURL` に設定する。
-- `frontend/src/router/index.ts`: 同様に `document.currentScript.src` から
-  `/js/` の手前までを `createWebHistory()` の base に使う。
-  **main.ts のアンカー文字列は `/admin/js/`、router 側は `/js/` で異なる**ため、
-  片方だけ書き換えると片方が反応しなくなる。
-- `frontend/vue.config.js`: `publicPath: '/guardmech/admin/'` で固定。ここは mount path 非依存。
+- `frontend/src/basePath.ts`: 自分自身の URL（`import.meta.url`）の `/guardmech/admin/` より前を mount path とみなし、
+  `apiBase`（`main.ts` が `Axios.defaults.baseURL` に設定）と `adminBase`（`router/index.ts` が
+  `createWebHistory()` に渡す）を作る。ES モジュールでは `document.currentScript` が `null` なので使えない。
+- `frontend/vite.config.mts`: `base: '/guardmech/admin/'` で固定。ここは mount path 非依存。
+  出力先を `js/` と `css/` にそろえているのは、`backend/guardmech.go` がこの2つしか配信しないため
+  （それ以外のパスには `index.html` が返る）。
 
 ## チェックリスト
 
 - mount path 関連を触るときは、上記のうち関係する箇所を横断で洗い出してから直す
-- `main.ts` と `router/index.ts` のアンカー文字列（`/admin/js/` と `/js/`）を
-  それぞれ独立に確認する（片方を直したつもりでもう片方が直っていない、という事故が起きやすい）
 - `backend/run_guardmech.sh` のパッチはビルド成果物に対する起動時書き換えである点を踏まえ、
   動作確認は実際にコンテナを起動した状態で行う
+- `cd e2e && npm test` は `run_guardmech.sh` 経由で起動し、mount path なし / ありの両方を確認する
