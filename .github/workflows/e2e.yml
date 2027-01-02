@@ -40,17 +40,13 @@ jobs:
         go-version-file: backend/go.mod
         cache-dependency-path: backend/go.sum
 
-    # The frontend is still built with the Node version used in frontend.yml.
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
-        node-version: 16.x
+        node-version: 26.x
     - name: Build frontend
       run: npm ci && npm run build
       working-directory: frontend
 
-    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-      with:
-        node-version: 24.x
     - name: Install Playwright
       run: npm ci && npx playwright install --with-deps chromium
       working-directory: e2e

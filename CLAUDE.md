@@ -6,7 +6,7 @@ nginx の `auth_request`（forward-auth）と組み合わせて使う認証認�
 
 - 認証: OpenID Connect（`coreos/go-oidc/v3`）と API キー。
 - 認可: Principal / Group / Role / Permission による RBAC と、ログイン時の MappingRule によるロール/グループ自動付与。
-- Go 製バックエンド + Vue3（TypeScript, vue-cli）の SPA 管理画面 + MySQL。
+- Go 製バックエンド + Vue3（TypeScript, Vite）の SPA 管理画面 + MySQL。
 
 ## 2. アーキテクチャ
 
@@ -33,7 +33,7 @@ nginx の `auth_request`（forward-auth）と組み合わせて使う認証認�
 - `Dockerfile` のバックエンドビルドステージは `golang:1.16` を使い、`GOPATH=/stash` の下の `/stash/src/github.com/acidlemon/guardmech/backend` にソースを配置してから `go get && go build -o guardmech cmd/guardmech/main.go` を実行する（`backend/Dockerfile.local` も同様の配置）。`backend/go.sum` はコミット対象（コミット 4804d37 以降）。
 - 単体でビルドする場合: `cd backend && go build -o guardmech cmd/guardmech/main.go`。
 - SQL マッパの再生成: `cd backend && go generate ./...`（`backend/gen/main.go` が `prepareGenset()` の対応表に従って `persistence/db/*_gen.go` を生成する。ORM は `github.com/acidlemon/seacle`）。`docker-compose.yml` はローカル開発時に `../seacle` を `guardmech` コンテナへ隣接マウントする。
-- frontend: `cd frontend && npm install && npm run serve`（dev）/ `npm run build`（本番）。`vue.config.js` の `publicPath` は `/guardmech/admin/` 固定。
+- frontend: `cd frontend && npm install && npm run serve`（dev）/ `npm run build`（本番）。`vite.config.mts` の `base` は `/guardmech/admin/` 固定。ビルド成果物は backend が配信する `js/` と `css/` にだけ出力する。
 - DB スキーマ: リポジトリルート `schema.sql`。
 - 起動スクリプト `backend/run_guardmech.sh` は `GUARDMECH_MOUNT_PATH` 設定時に `dist/index.html` を書き換える（→ `.claude/rules/mount-path.md` 参照）。
 
@@ -52,7 +52,7 @@ nginx の `auth_request`（forward-auth）と組み合わせて使う認証認�
   ポート 2989 を使う。ほかの場所の dist を試すときは `E2E_DIST` を指定する。
 - CI:
   - `.github/workflows/go.yml`: `backend/go.mod` の go バージョンで `go build -v .` → `go test -v ./...` を実行する。mysql:8.0 の service container 付きで、統合テストも CI で走る。
-  - `.github/workflows/frontend.yml`: node 16.x で `npm run type-check && npm run lint && npm run build` を実行する。
+  - `.github/workflows/frontend.yml`: node 26.x で `npm run type-check && npm run lint && npm run build` を実行する。
   - `.github/workflows/e2e.yml`: SPA をビルドし、E2E をマウントパスなし / ありの2ジョブで実行する。
   - `.github/workflows/release.yml`: master / `feature/build-*` push とタグ push で Docker イメージをビルドし `ghcr.io` へ push する。
 
